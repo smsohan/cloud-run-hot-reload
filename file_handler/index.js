@@ -12,18 +12,19 @@ app.post('/sync', async (req, res) => {
     const files = req.body;
     const promises = [];
 
-    for (const filePath in files) {
-        if (Object.hasOwnProperty.call(files, filePath)) {
-            const promise = (async () => {
-                const encodedContent = files[filePath];
-                const decodedContent = Buffer.from(encodedContent, 'base64');
-
+    for (const file of files) {
+        const { path: filePath, status, content } = file;
+        const promise = (async () => {
+            if (status === 'deleted') {
+                await fs.unlink(filePath);
+            } else {
+                const decodedContent = Buffer.from(content, 'base64');
                 const dirname = path.dirname(filePath);
                 await fs.mkdir(dirname, { recursive: true });
                 await fs.writeFile(filePath, decodedContent);
-            })();
-            promises.push(promise);
-        }
+            }
+        })();
+        promises.push(promise);
     }
 
     try {

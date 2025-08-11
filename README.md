@@ -1,3 +1,8 @@
+## Overview
+
+This is a proof of concept app that shows how one can automatically sync local file changes and see it hot reload on
+their Cloud Run app.
+
 ## Architecture
 
 ```mermaid
@@ -33,11 +38,16 @@ $ gcloud beta run deploy hot-reload --source . --region us-central1 --max 1
 # First, change the ./applet/app/api/hello/route.js file
 $ curl -X POST http://localhost:8080/_sync \
    -H "Content-Type: application/json" \
-   -d '{"/app/applet/app/api/hello/route.js": "'$(base64 -w 0 ./applet/app/api/hello/route.js)'"}'
+   -d '[{"path": "/app/applet/app/api/hello/route.js", "status": "modified", "content": "'$(base64 -w 0 ./applet/app/api/hello/route.js)'"}]'
 
 $ curl -X POST http://localhost:8080/_sync \
    -H "Content-Type: application/json" \
-   -d '{"/app/applet/app/page.js": "'$(base64 -w 0 ./applet/app/page.js)'"}'
+   -d '[{"path": "/app/applet/app/page.js", "status": "modified", "content": "'$(base64 -w 0 ./applet/app/page.js)'"}]'
+
+# To delete a file
+$ curl -X POST http://localhost:8080/_sync \
+   -H "Content-Type: application/json" \
+   -d '[{"path": "/app/applet/app/unwanted-file.js", "status": "deleted"}]'
 ```
 
-```
+
