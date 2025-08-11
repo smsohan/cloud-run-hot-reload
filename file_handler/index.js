@@ -14,6 +14,7 @@ app.post('/sync', async (req, res) => {
 
     for (const file of files) {
         const { path: filePath, status, content } = file;
+        console.log(`[sync] ${status}: ${filePath}`);
         const promise = (async () => {
             if (status === 'deleted') {
                 await fs.unlink(filePath);
