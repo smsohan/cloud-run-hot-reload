@@ -26,6 +26,26 @@ graph TD
     B -- "Proxies all other requests" --> D
 ```
 
+### API Traffic Split (ASCII)
+
+```text
+                      HTTP :8080
+                +--------------------+
+                |   User (CLI/Browser) |
+                +----------+---------+
+                           |
+                           v
+                +--------------------+
+                |       Nginx        |
+                +----+-----------+---+
+                     |           |
+       path == /sync |           | path != /sync
+                     v           v
+        +------------------+  +------------------+
+        | file_handler:8000|  |   applet:3000    |
+        +------------------+  +------------------+
+```
+
 ## Deploy The app
 
 ```bash
